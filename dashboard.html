@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MERIDIAN | Privé Banking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #071711;
+      --sidebar-bg: rgba(7, 22, 16, 0.94);
+      --panel: #10291f;
+      --panel-deep: #0c2119;
+      --panel-elevated: #163529;
+      --gold: #d8b879;
+      --gold-light: #f3dfad;
+      --white: #f4f1e9;
+      --muted: #a1b2a5;
+      --muted-dim: #73887b;
+      --line: rgba(216, 184, 121, 0.16);
+      --line-strong: rgba(216, 184, 121, 0.36);
+      --green: #70c69b;
+      --danger: #e5a0a0;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+      --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle ambient background glow */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.11;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    body::before {
+      background: #b48b45;
+      top: -180px;
+      right: -100px;
+    }
+
+    body::after {
+      background: #1d9c69;
+      bottom: -200px;
+      left: -100px;
+    }
+
+    button,
+    select,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .positive {
+      color: var(--green);
+      font-size: 12px;
+    }
+
+    .income {
+      color: var(--green);
+    }
+
+    .expense {
+      color: var(--danger);
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 2.4px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    /* App Layout */
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 9;
+    }
+
+    .sidebar-backdrop.show {
+      display: block;
+    }
+
+    .sidebar {
+      width: 256px;
+      height: 100vh;
+      height: 100dvh;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--line);
+      padding: 28px 18px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      scroll-padding-block: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(216, 184, 121, 0.28) transparent;
+      backdrop-filter: blur(20px);
+      transition: transform var(--transition);
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: rgba(216, 184, 121, 0.25);
+      border-radius: 999px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb:hover {
+      background: rgba(216, 184, 121, 0.45);
+    }
+
+    .brand,
+    .nav-label,
+    .nav,
+    .sidebar-bottom {
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 2px 8px 38px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 21px;
+      box-shadow: 0 0 20px rgba(216, 184, 121, 0.18);
+    }
+
+    .brand-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      letter-spacing: 3px;
+    }
+
+    .brand-sub {
+      font-size: 9px;
+      color: var(--gold);
+      letter-spacing: 2.8px;
+      margin-top: 2px;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted-dim);
+      letter-spacing: 2px;
+      margin: 0 12px 10px;
+    }
+
+    .nav-label--spaced {
+      margin-top: 26px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 4px;
+    }
+
+    .nav button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 12px;
+      border-radius: 10px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      transition: var(--transition);
+    }
+
+    .nav button svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.8;
+    }
+
+    .nav button:hover,
+    .nav button.active {
+      background: linear-gradient(95deg, rgba(216, 184, 121, 0.14), transparent);
+      color: var(--gold-light);
+      border-color: rgba(216, 184, 121, 0.18);
+    }
+
+    .nav button.active {
+      box-shadow: inset 3px 0 0 var(--gold);
+    }
+
+    .nav button.active svg {
+      opacity: 1;
+      color: var(--gold);
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 20px;
+    }
+
+    .vip-card {
+      padding: 16px;
+      border: 1px solid rgba(216, 184, 121, 0.24);
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, rgba(216, 184, 121, 0.1), var(--panel));
+    }
+
+    .vip-tag {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .vip-card strong {
+      font-family: 'Playfair Display', serif;
+      color: var(--gold-light);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .vip-card p {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin: 6px 0 0;
+    }
+
+    /* Main Content */
+    .main {
+      margin-left: 256px;
+      width: calc(100% - 256px);
+      padding: 28px 36px 60px;
+      max-width: 1600px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .topbar h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 500;
+      margin: 4px 0 0;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--panel);
+      color: var(--gold-light);
+      display: grid;
+      place-items: center;
+      transition: var(--transition);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--line-strong);
+      box-shadow: 0 0 18px rgba(216, 184, 121, 0.25);
+    }
+
+    .mobile-menu {
+      display: none;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border-left: 1px solid var(--line);
+      padding-left: 16px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e7d3a4, #88683c);
+      display: grid;
+      place-items: center;
+      color: #1b241b;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .avatar--lg {
+      width: 60px;
+      height: 60px;
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .profile-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .profile small {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 1px;
+      margin-top: 1px;
+    }
+
+    /* Buttons */
+    .gold-btn {
+      border: 0;
+      border-radius: var(--radius-sm);
+      padding: 12px 20px;
+      background: linear-gradient(110deg, #b88d4d, #f1dba5, #b88d4d);
+      background-size: 200% 100%;
+      color: #19251b;
+      font-weight: 700;
+      font-size: 13px;
+      transition: var(--transition);
+      box-shadow: 0 6px 20px rgba(216, 184, 121, 0.16);
+    }
+
+    .gold-btn:hover {
+      background-position: 100%;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(216, 184, 121, 0.3);
+    }
+
+    .outline-btn {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--gold-light);
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      transition: var(--transition);
+    }
+
+    .outline-btn:hover {
+      background: rgba(216, 184, 121, 0.1);
+      border-color: var(--gold);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      padding: 32px 36px;
+      background: linear-gradient(115deg, #183d2c, #10271d 56%, #1f3121);
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      min-height: 296px;
+      display: flex;
+      align-items: center;
+      animation: rise 0.6s ease both;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 58%;
+    }
+
+    .balance {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(30px, 3.8vw, 46px);
+      font-weight: 500;
+      margin: 12px 0 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .balance span {
+      font-size: 0.55em;
+      color: var(--gold);
+      margin-right: 4px;
+    }
+
+    .hero-foot {
+      display: flex;
+      gap: 28px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .hero-foot small {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 1.2px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .hero-foot strong {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .hero .gold-btn {
+      margin-top: 22px;
+    }
+
+    /* Clean Solar Orbit Visual */
+    .solar-system {
+      position: absolute;
+      right: 3%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(32vw, 320px);
+      aspect-ratio: 1;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+
+    .space-stars {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-image:
+        radial-gradient(1px 1px at 18% 24%, rgba(255, 255, 255, 0.75) 90%, transparent),
+        radial-gradient(1.5px 1.5px at 80% 18%, rgba(232, 211, 157, 0.75) 90%, transparent),
+        radial-gradient(1px 1px at 74% 78%, rgba(255, 255, 255, 0.65) 90%, transparent),
+        radial-gradient(1px 1px at 28% 82%, rgba(255, 255, 255, 0.6) 90%, transparent),
+        radial-gradient(1.5px 1.5px at 50% 12%, rgba(255, 255, 255, 0.7) 90%, transparent);
+    }
+
+    .sun {
+      width: 13%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      position: absolute;
+      z-index: 3;
+      background: radial-gradient(circle at 35% 30%, #fff8d9, #f5c45c 40%, #d78b25 75%, #9e5018);
+      box-shadow: 0 0 18px 6px rgba(244, 186, 75, 0.45), 0 0 46px 16px rgba(216, 160, 68, 0.2);
+    }
+
+    .orbit {
+      position: absolute;
+      border: 1px solid rgba(216, 184, 121, 0.18);
+      border-radius: 50%;
+      animation: orbitSpin linear infinite;
+    }
+
+    .orbit .planet {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      box-shadow: inset -3px -2px 5px rgba(0, 0, 0, 0.55);
+    }
+
+    .orbit.one { width: 26%; height: 26%; animation-duration: 6s; }
+    .orbit.two { width: 40%; height: 40%; animation-duration: 9s; animation-direction: reverse; }
+    .orbit.three { width: 55%; height: 55%; animation-duration: 13s; }
+    .orbit.four { width: 70%; height: 70%; animation-duration: 18s; animation-direction: reverse; }
+    .orbit.five { width: 85%; height: 85%; animation-duration: 25s; }
+    .orbit.six { width: 100%; height: 100%; animation-duration: 34s; animation-direction: reverse; }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .one .planet { width: 7px; height: 7px; background: linear-gradient(135deg, #d6a47b, #74412d); }
+    .two .planet { width: 10px; height: 10px; background: linear-gradient(135deg, #f3d28a, #b87534); }
+    .three .planet { width: 11px; height: 11px; background: linear-gradient(135deg, #4fa9db, #174d88); }
+    .four .planet { width: 9px; height: 9px; background: linear-gradient(135deg, #e68c6d, #a64e32); }
+    .five .planet { width: 20px; height: 20px; background: linear-gradient(135deg, #e5bd86, #936342); }
+    .six .planet { width: 17px; height: 17px; background: linear-gradient(135deg, #e8d09c, #a78c5b); }
+
+    .saturn-ring {
+      position: absolute;
+      width: 29px;
+      height: 10px;
+      border: 1.5px solid #d6c095;
+      border-radius: 50%;
+      transform: rotate(-20deg);
+      top: 3px;
+      left: -6px;
+      opacity: 0.85;
+    }
+
+    /* Grids & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, #153328, #0e251b);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      transition: var(--transition);
+      animation: rise 0.65s ease both;
+    }
+
+    .stat:hover {
+      transform: translateY(-4px);
+      border-color: var(--line-strong);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(216, 184, 121, 0.1);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+    }
+
+    .stat-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .stat h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 25px;
+      font-weight: 500;
+      margin: 16px 0 6px;
+    }
+
+    .stat .outline-btn {
+      margin-top: 8px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: linear-gradient(145deg, var(--panel), var(--panel-deep));
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      margin-bottom: 18px;
+      transition: border-color var(--transition);
+      animation: rise 0.7s ease both;
+    }
+
+    .panel:hover {
+      border-color: rgba(216, 184, 121, 0.28);
+    }
+
+    .panel--narrow {
+      max-width: 620px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .panel-head h3,
+    .panel h3 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 500;
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .panel-head select {
+      background: var(--panel-elevated);
+      color: var(--gold-light);
+      border: 1px solid var(--line);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+
+    .chart-wrap {
+      height: 235px;
+      position: relative;
+    }
+
+    .chart-wrap--sm {
+      height: 200px;
+    }
+
+    .chart-caption {
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* Metal Card */
+    .card-visual {
+      min-height: 188px;
+      padding: 22px;
+      border-radius: 15px;
+      background: linear-gradient(125deg, #b38b50, #e2cb93 48%, #6d5937);
+      color: #18221a;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .card-visual--lg {
+      min-height: 215px;
+    }
+
+    .card-visual::before {
+      content: "";
+      position: absolute;
+      inset: -100%;
+      background: linear-gradient(110deg, transparent 42%, rgba(255, 255, 255, 0.42) 50%, transparent 58%);
+      transform: translateX(-100%);
+      animation: cardShine 7s ease-in-out infinite;
+    }
+
+    .card-visual:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 38px rgba(216, 184, 121, 0.2);
+    }
+
+    @keyframes cardShine {
+      0%, 68% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .card-top,
+    .card-number,
+    .card-foot {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+
+    .chip {
+      width: 36px;
+      height: 26px;
+      border: 1px solid #685735;
+      border-radius: 6px;
+      margin-top: 24px;
+      background: linear-gradient(135deg, #e8d6a7, #a58a52);
+    }
+
+    .card-number {
+      letter-spacing: 3px;
+      font-size: 15px;
+      font-weight: 600;
+      margin: 16px 0;
+    }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+    }
+
+    /* Transactions & Rows */
+    .transactions {
+      display: grid;
+    }
+
+    .transaction {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .transaction:last-child {
+      border-bottom: 0;
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tx-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(216, 184, 121, 0.1);
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .tx-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .tx-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tx-date {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tx-amount {
+      font-size: 13px;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* Sections & Tables */
+    .section {
+      display: none;
+      animation: pageIn 0.35s ease both;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 500;
+      margin: 4px 0 22px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .table th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 1px;
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table td {
+      padding: 14px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .status {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--green);
+      background: rgba(112, 198, 155, 0.1);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .status--muted {
+      color: var(--muted);
+      background: rgba(161, 178, 165, 0.12);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    /* Modal & Toast */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      z-index: 20;
+      place-items: center;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-bg.show {
+      display: grid;
+    }
+
+    .modal {
+      width: min(420px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      animation: pageIn 0.25s ease;
+    }
+
+    .modal h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 500;
+      margin: 0 0 18px;
+    }
+
+    .modal label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .modal input {
+      width: 100%;
+      padding: 12px 13px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--gold);
+      color: #17251a;
+      padding: 13px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 30;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: var(--transition);
+      pointer-events: none;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .sidebar {
+        width: 224px;
+      }
+
+      .main {
+        margin-left: 224px;
+        width: calc(100% - 224px);
+        padding: 24px;
+      }
+
+      .solar-system {
+        width: 240px;
+        right: 2%;
+      }
+
+      .hero-content {
+        max-width: 64%;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 260px;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 20px 0 60px rgba(0, 0, 0, 0.6);
+      }
+
+      .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 18px 16px 44px;
+      }
+
+      .mobile-menu {
+        display: grid;
+      }
+
+      .topbar h2 {
+        font-size: 21px;
+      }
+
+      .profile-info {
+        display: none;
+      }
+
+      .hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px 20px;
+        min-height: auto;
+        gap: 20px;
+      }
+
+      .hero-content {
+        max-width: 100%;
+      }
+
+      .solar-system {
+        position: relative;
+        right: auto;
+        top: auto;
+        transform: none;
+        width: 190px;
+        align-self: center;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .table {
+        min-width: 480px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">M</div>
+        <div>
+          <div class="brand-name">MERIDIAN</div>
+          <div class="brand-sub">PRIVATE BANKING</div>
+        </div>
+      </div>
+
+      <div class="nav-label">MAIN MENU</div>
+      <nav class="nav">
+        <button type="button" class="active" data-page="dashboard" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Overview
+        </button>
+        <button type="button" data-page="accounts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 20h20M12 3l10 5H2l10-5z"/></svg>
+          My Accounts
+        </button>
+        <button type="button" data-page="cards">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          Premium Cards
+        </button>
+        <button type="button" data-page="transfers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+          Payments
+        </button>
+        <button type="button" data-page="wealth">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 17l6-6 4 4 8-8M17 7h4v4"/></svg>
+          Wealth Portfolio
+        </button>
+        <button type="button" data-page="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 20V10m6 10V4m6 16v-7m6 7v-4"/></svg>
+          Analytics
+        </button>
+      </nav>
+
+      <div class="nav-label nav-label--spaced">PERSONAL</div>
+      <nav class="nav">
+        <button type="button" data-page="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+          My Profile
+        </button>
+        <button type="button" data-page="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="vip-card">
+          <div class="vip-tag">EXCLUSIVE STATUS</div>
+          <strong>Meridian Privé</strong>
+          <p>Your private banking experience, designed with distinction.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu" id="menuBtn" aria-label="Open navigation menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div>
+            <div class="eyebrow">SATURDAY, 05 DECEMBER 2026</div>
+            <h2 id="pageHeading">Good evening, Rachit</h2>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="bellBtn" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </button>
+          <div class="profile">
+            <div class="avatar">R</div>
+            <div class="profile-info">
+              <div class="profile-name">Private Member</div>
+              <small>PRIVÉ CLIENT</small>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Overview -->
+      <section class="section active" id="dashboard">
+        <div class="hero">
+          <div class="hero-content">
+            <div class="eyebrow">YOUR PRIVATE WEALTH OVERVIEW</div>
+            <div class="balance tabular"><span>₹</span>84,59,200.00</div>
+            <div class="muted">Illustrative total demo balance</div>
+            <div class="hero-foot">
+              <div><small>ACCOUNT TYPE</small><strong>Meridian Privé</strong></div>
+              <div><small>MEMBER SINCE</small><strong>September 2026</strong></div>
+              <div><small>ACCOUNT STATUS</small><strong class="positive">Demo Active</strong></div>
+            </div>
+            <button type="button" class="gold-btn" data-nav="accounts">Explore my account &nearr;</button>
+          </div>
+
+          <div class="solar-system" aria-hidden="true">
+            <div class="space-stars"></div>
+            <div class="sun"></div>
+            <div class="orbit one"><div class="planet"></div></div>
+            <div class="orbit two"><div class="planet"></div></div>
+            <div class="orbit three"><div class="planet"></div></div>
+            <div class="orbit four"><div class="planet"></div></div>
+            <div class="orbit five"><div class="planet"></div></div>
+            <div class="orbit six"><div class="planet"><div class="saturn-ring"></div></div></div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="stat">
+            <div class="stat-top">
+              Total Assets
+              <span class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              </span>
+            </div>
+            <h3 class="counter tabular" data-value="8459200">₹0</h3>
+            <span class="positive">&uarr; 8.4% <span class="muted">illustrative</span></span>
+          </div>
+
+          <div class="stat">
+            <div class="stat-top">
+              Monthly Income
+              <span class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+              </span>
+            </div>
+            <h3 class="counter tabular" data-value="325000">₹0</h3>
+            <span class="positive">&uarr; 5.2% <span class="muted">illustrative</span></span>
+          </div>
+
+          <div class="stat">
+            <div class="stat-top">
+              Monthly Expenses
+              <span class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M7 7l10 10M17 7v10H7"/></svg>
+              </span>
+            </div>
+            <h3 class="counter tabular" data-value="86400">₹0</h3>
+            <span class="muted">Demo spending data</span>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div>
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Wealth Performance</h3>
+                <select id="period" aria-label="Select chart period">
+                  <option value="7m">Last 7 months</option>
+                  <option value="12m">Last 12 months</option>
+                </select>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="wealthChart"></canvas>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Recent Transactions</h3>
+                <button type="button" class="outline-btn" data-nav="accounts">View all &nearr;</button>
+              </div>
+              <div class="transactions" id="recentTransactions"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Privé Metal Card</h3>
+                <span class="eyebrow">SIGNATURE</span>
+              </div>
+              <div class="card-visual">
+                <div class="card-top"><strong>MERIDIAN</strong><span>PRIVÉ</span></div>
+                <div class="chip"></div>
+                <div class="card-number tabular">&bull;&bull;&bull;&bull;&nbsp;&nbsp;&bull;&bull;&bull;&bull;&nbsp;&nbsp;&bull;&bull;&bull;&bull;&nbsp;&nbsp;2048</div>
+                <div class="card-foot"><span>PRIVATE MEMBER</span><span>VISA SIGNATURE</span></div>
+              </div>
+              <div class="action-row">
+                <button type="button" class="outline-btn" data-nav="cards">Manage card</button>
+                <button type="button" class="outline-btn" data-toast="Demo card controls opened">Card controls</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Spending Overview</h3>
+              </div>
+              <div class="chart-wrap chart-wrap--sm">
+                <canvas id="spendChart"></canvas>
+              </div>
+              <div class="muted chart-caption">Illustrative monthly spending</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Accounts -->
+      <section class="section" id="accounts">
+        <div class="eyebrow">YOUR MONEY, BEAUTIFULLY ORGANISED</div>
+        <h1 class="section-title">My Accounts</h1>
+
+        <div class="grid">
+          <div class="stat">
+            <div class="stat-top">Primary Savings</div>
+            <h3 class="tabular">₹52,40,000</h3>
+            <span class="muted">Demo account &bull; 4821</span>
+          </div>
+          <div class="stat">
+            <div class="stat-top">Current Account</div>
+            <h3 class="tabular">₹21,19,200</h3>
+            <span class="muted">Demo account &bull; 9164</span>
+          </div>
+          <div class="stat">
+            <div class="stat-top">Fixed Deposits</div>
+            <h3 class="tabular">₹11,00,000</h3>
+            <span class="muted">Demo account &bull; 7750</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Account Activity</h3>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ACCOUNT</th>
+                  <th>TYPE</th>
+                  <th>BALANCE</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+              <tbody class="tabular">
+                <tr>
+                  <td>&bull;&bull;&bull;&bull; 4821</td>
+                  <td>Savings</td>
+                  <td>₹52,40,000</td>
+                  <td><span class="status">Demo active</span></td>
+                </tr>
+                <tr>
+                  <td>&bull;&bull;&bull;&bull; 9164</td>
+                  <td>Current</td>
+                  <td>₹21,19,200</td>
+                  <td><span class="status">Demo active</span></td>
+                </tr>
+                <tr>
+                  <td>&bull;&bull;&bull;&bull; 7750</td>
+                  <td>Fixed deposit</td>
+                  <td>₹11,00,000</td>
+                  <td><span class="status">Demo active</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cards -->
+      <section class="section" id="cards">
+        <div class="eyebrow">CRAFTED FOR DISTINCTION</div>
+        <h1 class="section-title">Premium Cards</h1>
+
+        <div class="content-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Meridian Privé</h3>
+              <span class="eyebrow">ACTIVE</span>
+            </div>
+            <div class="card-visual card-visual--lg">
+              <div class="card-top"><strong>MERIDIAN</strong><span>PRIVÉ</span></div>
+              <div class="chip"></div>
+              <div class="card-number tabular">&bull;&bull;&bull;&bull;&nbsp;&nbsp;&bull;&bull;&bull;&bull;&nbsp;&nbsp;&bull;&bull;&bull;&bull;&nbsp;&nbsp;2048</div>
+              <div class="card-foot"><span>PRIVATE MEMBER</span><span>VISA SIGNATURE</span></div>
+            </div>
+            <div class="action-row">
+              <button type="button" class="gold-btn" data-toast="Demo card settings opened">Manage card</button>
+              <button type="button" class="outline-btn" data-toast="Card limits are read-only in demo mode">Card limits</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Your Privileges</h3>
+            </div>
+            <div class="transactions">
+              <div class="transaction"><span>Concierge experience</span><span class="positive">Included</span></div>
+              <div class="transaction"><span>Airport lounge access</span><span class="positive">Included</span></div>
+              <div class="transaction"><span>Private relationship desk</span><span class="positive">Included</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Payments -->
+      <section class="section" id="transfers">
+        <div class="eyebrow">PAYMENTS EXPERIENCE</div>
+        <h1 class="section-title">Payments &amp; Transfers</h1>
+
+        <div class="grid">
+          <div class="stat">
+            <div class="stat-top">Send Money</div>
+            <h3>Quick transfer</h3>
+            <button type="button" class="outline-btn" data-modal="Transfer demo">Open demo</button>
+          </div>
+          <div class="stat">
+            <div class="stat-top">Pay Bills</div>
+            <h3>Bill payments</h3>
+            <button type="button" class="outline-btn" data-modal="Bill payment demo">Open demo</button>
+          </div>
+          <div class="stat">
+            <div class="stat-top">Payment History</div>
+            <h3>Activity</h3>
+            <button type="button" class="outline-btn" data-nav="dashboard">View activity</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Demo Payment Centre</h3>
+          <p class="muted">This is a visual demo. Submitted previews appear in Recent Transactions without moving real funds.</p>
+        </div>
+      </section>
+
+      <!-- Wealth -->
+      <section class="section" id="wealth">
+        <div class="eyebrow">YOUR FINANCIAL LANDSCAPE</div>
+        <h1 class="section-title">Wealth Portfolio</h1>
+
+        <div class="grid">
+          <div class="stat">
+            <div class="stat-top">Portfolio Value</div>
+            <h3 class="tabular">₹38,50,000</h3>
+            <span class="muted">Illustrative value</span>
+          </div>
+          <div class="stat">
+            <div class="stat-top">Asset Categories</div>
+            <h3 class="tabular">04</h3>
+            <span class="muted">Sample categories</span>
+          </div>
+          <div class="stat">
+            <div class="stat-top">Portfolio Status</div>
+            <h3>Overview</h3>
+            <span class="muted">Demo only</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Asset Allocation</h3>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="assetChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analytics -->
+      <section class="section" id="analytics">
+        <div class="eyebrow">INSIGHTS &amp; OVERVIEW</div>
+        <h1 class="section-title">Financial Analytics</h1>
+
+        <div class="content-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Monthly Activity</h3>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="analyticsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Your Insights</h3>
+            </div>
+            <p class="muted">Sample monthly income and expense summary.</p>
+            <div class="transactions tabular">
+              <div class="transaction"><span>Income</span><strong class="income">₹3,25,000</strong></div>
+              <div class="transaction"><span>Expenses</span><strong class="expense">₹86,400</strong></div>
+              <div class="transaction"><span>Net surplus</span><strong>₹2,38,600</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section class="section" id="profile">
+        <div class="eyebrow">MEMBER EXPERIENCE</div>
+        <h1 class="section-title">My Profile</h1>
+
+        <div class="panel panel--narrow">
+          <div class="avatar avatar--lg">R</div>
+          <h3>Private Member</h3>
+          <p class="muted">Meridian Privé &bull; Demo profile</p>
+          <div class="transactions">
+            <div class="transaction"><span>Member ID</span><strong class="tabular">MRD-2048-DEMO</strong></div>
+            <div class="transaction"><span>Membership Tier</span><strong>Privé</strong></div>
+            <div class="transaction"><span>Profile Status</span><span class="status">Demo profile</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="section" id="settings">
+        <div class="eyebrow">PERSONAL PREFERENCES</div>
+        <h1 class="section-title">Settings</h1>
+
+        <div class="panel panel--narrow">
+          <div class="transactions">
+            <div class="transaction">
+              <span>Signature dark theme</span>
+              <span class="status">Enabled</span>
+            </div>
+            <div class="transaction">
+              <span>Notifications</span>
+              <div class="action-row" style="margin-top: 0;">
+                <span class="status" id="notifStatus">Enabled</span>
+                <button type="button" class="outline-btn" id="toggleNotifBtn" aria-pressed="true">Toggle</button>
+              </div>
+            </div>
+            <div class="transaction">
+              <span>Privacy mode</span>
+              <span class="status">Demo mode</span>
+            </div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="outline-btn" data-toast="Demo settings saved locally">Save settings</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Demo Payment Modal -->
+  <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h3 id="modalTitle">Demo action</h3>
+      <form id="demoForm" novalidate>
+        <label for="demoName">Recipient or biller (sample only)</label>
+        <input id="demoName" type="text" placeholder="Enter a sample name" required>
+
+        <label for="demoAmount">Amount in INR (sample only)</label>
+        <input id="demoAmount" type="number" min="1" placeholder="Enter a sample amount" required>
+
+        <p class="muted">Visual demo only. No money will be transferred.</p>
+        <div class="modal-actions">
+          <button type="button" class="outline-btn" id="closeModalBtn">Cancel</button>
+          <button type="submit" class="gold-btn">Preview</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const PAGE_TITLES = {
+        dashboard: "Good evening, Rachit",
+        accounts: "My Accounts",
+        cards: "Premium Cards",
+        transfers: "Payments & Transfers",
+        wealth: "Wealth Portfolio",
+        analytics: "Financial Analytics",
+        profile: "My Profile",
+        settings: "Settings"
+      };
+
+      const WEALTH_DATA = {
+        "7m": {
+          labels: ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+          values: [48, 54, 52, 61, 67, 75, 84.59]
+        },
+        "12m": {
+          labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+          values: [34, 36.5, 39, 42, 45.5, 48, 54, 52, 61, 67, 75, 84.59]
+        }
+      };
+
+      const transactions = [
+        { name: "Luxury Boutique", date: "Today, 11:20 AM", amount: 12500, type: "expense" },
+        { name: "Sample Credit", date: "Yesterday", amount: 85000, type: "income" },
+        { name: "Fine Dining", date: "03 Dec 2026", amount: 4800, type: "expense" },
+        { name: "Monthly Deposit", date: "01 Dec 2026", amount: 50000, type: "income" }
+      ];
+
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+      const menuBtn = document.getElementById("menuBtn");
+      const pageHeading = document.getElementById("pageHeading");
+      const modalBg = document.getElementById("modalBg");
+      const modalTitle = document.getElementById("modalTitle");
+      const demoForm = document.getElementById("demoForm");
+      const demoName = document.getElementById("demoName");
+      const demoAmount = document.getElementById("demoAmount");
+      const toastEl = document.getElementById("toast");
+      const recentTxEl = document.getElementById("recentTransactions");
+
+      let toastTimer;
+      let wealthChartInstance = null;
+      let spendChartInstance = null;
+      let assetChartInstance = null;
+      let analyticsChartInstance = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      function setSidebarOpen(isOpen) {
+        sidebar.classList.toggle("open", isOpen);
+        backdrop.classList.toggle("show", isOpen);
+        menuBtn.setAttribute("aria-expanded", String(isOpen));
+      }
+
+      function navigate(page) {
+        document.querySelectorAll(".section").forEach((section) => {
+          section.classList.toggle("active", section.id === page);
+        });
+
+        document.querySelectorAll(".nav button[data-page]").forEach((btn) => {
+          const isActive = btn.dataset.page === page;
+          btn.classList.toggle("active", isActive);
+          if (isActive) {
+            btn.setAttribute("aria-current", "page");
+          } else {
+            btn.removeAttribute("aria-current");
+          }
+        });
+
+        pageHeading.textContent = PAGE_TITLES[page] || page;
+        setSidebarOpen(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        if (page === "wealth") {
+          if (!assetChartInstance) initAssetChart();
+          else assetChartInstance.resize();
+        }
+        if (page === "analytics") {
+          if (!analyticsChartInstance) initAnalyticsChart();
+          else analyticsChartInstance.resize();
+        }
+      }
+
+      function renderTransactions() {
+        const upIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>`;
+        const downIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M7 7l10 10M17 7v10H7"/></svg>`;
+
+        recentTxEl.innerHTML = "";
+        transactions.slice(0, 5).forEach((tx) => {
+          const row = document.createElement("div");
+          row.className = "transaction";
+
+          const left = document.createElement("div");
+          left.className = "tx-left";
+
+          const icon = document.createElement("div");
+          icon.className = "tx-icon";
+          icon.innerHTML = tx.type === "income" ? upIcon : downIcon;
+
+          const meta = document.createElement("div");
+          const name = document.createElement("div");
+          name.className = "tx-name";
+          name.textContent = tx.name;
+
+          const date = document.createElement("div");
+          date.className = "tx-date";
+          date.textContent = tx.date;
+
+          meta.append(name, date);
+          left.append(icon, meta);
+
+          const amount = document.createElement("div");
+          amount.className = `tx-amount tabular ${tx.type}`;
+          const sign = tx.type === "income" ? "+" : "−";
+          amount.textContent = `${sign} ₹${tx.amount.toLocaleString("en-IN")}`;
+
+          row.append(left, amount);
+          recentTxEl.appendChild(row);
+        });
+      }
+
+      function openModal(title) {
+        modalTitle.textContent = title;
+        modalBg.classList.add("show");
+        demoName.focus();
+      }
+
+      function closeModal() {
+        modalBg.classList.remove("show");
+        demoForm.reset();
+      }
+
+      function animateCounters() {
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.querySelectorAll(".counter").forEach((el) => {
+          const target = Number(el.dataset.value);
+          if (reducedMotion) {
+            el.textContent = "₹" + target.toLocaleString("en-IN");
+            return;
+          }
+          const start = performance.now();
+          const duration = 1300;
+          function frame(now) {
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 4);
+            el.textContent = "₹" + Math.round(target * eased).toLocaleString("en-IN");
+            if (progress < 1) requestAnimationFrame(frame);
+          }
+          requestAnimationFrame(frame);
+        });
+      }
+
+      const GOLD = "#d8b879";
+      const GREEN = "#70c69b";
+
+      function initDashboardCharts() {
+        if (typeof Chart === "undefined") return;
+        Chart.defaults.color = "#a1b2a5";
+        Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+        const wealthCanvas = document.getElementById("wealthChart");
+        const gradient = wealthCanvas.getContext("2d").createLinearGradient(0, 0, 0, 240);
+        gradient.addColorStop(0, "rgba(216, 184, 121, 0.3)");
+        gradient.addColorStop(1, "rgba(216, 184, 121, 0)");
+
+        wealthChartInstance = new Chart(wealthCanvas, {
+          type: "line",
+          data: {
+            labels: WEALTH_DATA["7m"].labels,
+            datasets: [{
+              data: WEALTH_DATA["7m"].values,
+              borderColor: GOLD,
+              backgroundColor: gradient,
+              fill: true,
+              tension: 0.4,
+              borderWidth: 2.5,
+              pointRadius: 3,
+              pointBackgroundColor: GOLD,
+              pointHoverRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false } },
+              y: {
+                grid: { color: "rgba(255, 255, 255, 0.06)" },
+                ticks: { callback: (v) => "₹" + v + "L" }
+              }
+            }
+          }
+        });
+
+        spendChartInstance = new Chart(document.getElementById("spendChart"), {
+          type: "doughnut",
+          data: {
+            labels: ["Lifestyle", "Travel", "Shopping", "Other"],
+            datasets: [{
+              data: [35, 25, 20, 20],
+              backgroundColor: [GOLD, GREEN, "#7894bd", "#8b79a8"],
+              borderWidth: 0,
+              hoverOffset: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "72%",
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: { boxWidth: 8, padding: 14 }
+              }
+            }
+          }
+        });
+      }
+
+      function initAssetChart() {
+        if (typeof Chart === "undefined") return;
+        assetChartInstance = new Chart(document.getElementById("assetChart"), {
+          type: "doughnut",
+          data: {
+            labels: ["Cash & Deposits", "Equity", "Fixed Income", "Other"],
+            datasets: [{
+              data: [35, 30, 25, 10],
+              backgroundColor: [GOLD, GREEN, "#7894bd", "#8b79a8"],
+              borderWidth: 0,
+              hoverOffset: 10
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "66%",
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: { padding: 18, boxWidth: 10 }
+              }
+            }
+          }
+        });
+      }
+
+      function initAnalyticsChart() {
+        if (typeof Chart === "undefined") return;
+        analyticsChartInstance = new Chart(document.getElementById("analyticsChart"), {
+          type: "bar",
+          data: {
+            labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+            datasets: [
+              { label: "Income", data: [2.5, 2.8, 2.7, 3.1, 3.0, 3.25], backgroundColor: GOLD, borderRadius: 5 },
+              { label: "Expenses", data: [0.8, 0.9, 0.75, 1.1, 0.85, 0.86], backgroundColor: GREEN, borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { boxWidth: 9 } } },
+            scales: {
+              x: { grid: { display: false } },
+              y: {
+                grid: { color: "rgba(255, 255, 255, 0.06)" },
+                ticks: { callback: (v) => "₹" + v + "L" }
+              }
+            }
+          }
+        });
+      }
+
+      document.addEventListener("click", (e) => {
+        const navTarget = e.target.closest("[data-page], [data-nav]");
+        if (navTarget) {
+          navigate(navTarget.dataset.page || navTarget.dataset.nav);
+          return;
+        }
+
+        const toastTarget = e.target.closest("[data-toast]");
+        if (toastTarget) {
+          showToast(toastTarget.dataset.toast);
+          return;
+        }
+
+        const modalTarget = e.target.closest("[data-modal]");
+        if (modalTarget) {
+          openModal(modalTarget.dataset.modal);
+        }
+      });
+
+      menuBtn.addEventListener("click", () => {
+        setSidebarOpen(!sidebar.classList.contains("open"));
+      });
+
+      backdrop.addEventListener("click", () => setSidebarOpen(false));
+
+      document.getElementById("bellBtn").addEventListener("click", () => {
+        showToast("No new demo notifications.");
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+      modalBg.addEventListener("click", (e) => {
+        if (e.target === modalBg) closeModal();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modalBg.classList.contains("show")) {
+          closeModal();
+        }
+      });
+
+      demoForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = demoName.value.trim();
+        const amount = Number(demoAmount.value);
+        if (!name || !Number.isFinite(amount) || amount <= 0) {
+          showToast("Enter a sample name and valid amount.");
+          return;
+        }
+
+        transactions.unshift({
+          name: `${name} (Demo)`,
+          date: "Just now",
+          amount: Math.round(amount),
+          type: "expense"
+        });
+        renderTransactions();
+        closeModal();
+        showToast("Demo preview added to Recent Transactions.");
+      });
+
+      document.getElementById("period").addEventListener("change", (e) => {
+        const key = e.target.value;
+        const series = WEALTH_DATA[key];
+        if (wealthChartInstance && series) {
+          wealthChartInstance.data.labels = series.labels;
+          wealthChartInstance.data.datasets[0].data = series.values;
+          wealthChartInstance.update();
+        }
+        showToast(`Showing ${key === "12m" ? "12-month" : "7-month"} demo view`);
+      });
+
+      const toggleNotifBtn = document.getElementById("toggleNotifBtn");
+      const notifStatus = document.getElementById("notifStatus");
+      toggleNotifBtn.addEventListener("click", () => {
+        const enabled = toggleNotifBtn.getAttribute("aria-pressed") === "true";
+        const next = !enabled;
+        toggleNotifBtn.setAttribute("aria-pressed", String(next));
+        notifStatus.textContent = next ? "Enabled" : "Muted";
+        notifStatus.classList.toggle("status--muted", !next);
+        showToast(`Notifications ${next ? "enabled" : "muted"} locally`);
+      });
+
+      renderTransactions();
+      animateCounters();
+      initDashboardCharts();
+    })();
+  </script>
+</body>
+</html>
